@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FixShare — Community Problem Solving Hub</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- LOGIN / SIGN-UP GATE (Mandatory Login) -->
+  <div id="login-screen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-row">
+        <div class="brand-logo">FS</div>
+        <div>
+          <h1>FixShare</h1>
+          <p class="muted">Verified community solutions in your language</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-signin" class="auth-tab active" onclick="switchAuthTab('signin')">Sign In</button>
+        <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">First-Time Sign Up</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="login-form" class="stack-sm">
+        <div class="info-banner">
+          <strong>Login Required:</strong> Sign in with a valid email &amp; password to access FixShare.
+        </div>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="login-email" placeholder="you@example.com" value="arun@fixshare.io" required />
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <input type="password" id="login-password" placeholder="••••••••" value="Demo@1234" required />
+        </label>
+        <div id="login-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign In</button>
+
+        <div class="divider"><span>Quick Demo Accounts</span></div>
+        <div class="demo-accounts">
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('arun@fixshare.io')">
+            User (Arun)
+          </button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('admin@fixshare.io')">
+            Admin
+          </button>
+          <button type="button" class="btn btn-outline btn-sm btn-danger-outline" onclick="quickLogin('spammer@fixshare.io')">
+            Blocked User
+          </button>
+        </div>
+      </form>
+
+      <!-- FIRST-TIME SIGN UP FORM -->
+      <form id="signup-form" class="stack-sm hidden">
+        <div class="info-banner">
+          <strong>Welcome!</strong> First time here? Sign up with a valid email and create a strong password.
+        </div>
+        <label class="field">
+          <span>Full Name *</span>
+          <input type="text" id="signup-name" placeholder="e.g. Karthik Raja" required />
+        </label>
+        <label class="field">
+          <span>Email Address *</span>
+          <input type="email" id="signup-email" placeholder="name@example.com" required />
+        </label>
+        <label class="field">
+          <span>Create Strong Password *</span>
+          <input type="password" id="signup-password" placeholder="Min 8 chars, A-Z, a-z, 0-9, symbol" required />
+        </label>
+        <ul id="password-rules" class="pw-rules">
+          <li id="rule-len">At least 8 characters</li>
+          <li id="rule-upper">At least 1 uppercase letter (A-Z)</li>
+          <li id="rule-lower">At least 1 lowercase letter (a-z)</li>
+          <li id="rule-num">At least 1 number (0-9)</li>
+          <li id="rule-sym">At least 1 special character (!@#$%^&amp;*)</li>
+        </ul>
+        <div id="signup-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Create Account &amp; Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left" onclick="navigate('home')" style="cursor:pointer;">
+          <div class="brand-logo sm">FS</div>
+          <span class="brand-name">FixShare</span>
+        </div>
+
+        <div class="search-wrap">
+          <input type="text" id="global-search" placeholder="Search issues (e.g. Wi-Fi, AC, tailoring, wooden door, fan)..." />
+        </div>
+
+        <div class="topbar-actions">
+          <label class="lang-select-wrap" title="Translate solutions into your language">
+            <span class="lang-icon">🌐</span>
+            <select id="viewer-language">
+              <option value="en">English (Original)</option>
+              <option value="ta">தமிழ் (Tamil)</option>
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="es">Español (Spanish)</option>
+            </select>
+          </label>
+
+          <button class="btn btn-primary btn-sm" onclick="navigate('post')">+ Share Solution</button>
+          <button class="btn btn-outline btn-sm" onclick="navigate('help')">? Help</button>
+          <button id="admin-nav-btn" class="btn btn-outline btn-sm hidden" onclick="navigate('admin')">Admin Panel</button>
+
+          <div class="user-pill">
+            <button class="btn-link" onclick="navigate('profile')" title="View My Profile">
+              👤 <span id="current-user-name">User</span>
+            </button>
+            <span id="current-user-role" class="role-badge">Member</span>
+            <button class="btn-link muted" onclick="logout()">Logout</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- HOME / BROWSE VIEW -->
+      <section id="view-home" class="view">
+        <div class="hero-strip">
+          <div>
+            <h2>Find &amp; Share Real Problem-Solving Methods</h2>
+            <p class="muted">Every solution is written in English, verified by community votes, and translatable into your language.</p>
+          </div>
+          <div class="stats-row">
+            <div class="stat-box"><strong id="stat-solutions">0</strong><span>Solutions</span></div>
+            <div class="stat-box"><strong id="stat-verified">0%</strong><span>Avg Worked</span></div>
+          </div>
+        </div>
+
+        <!-- Category & Subcategory Filters -->
+        <div class="filter-bar">
+          <div class="category-pills" id="category-pills"></div>
+          <div class="subcategory-pills" id="subcategory-pills"></div>
+          <div class="sort-row">
+            <span class="muted" id="results-count">Showing all solutions</span>
+            <select id="sort-select">
+              <option value="success">Sort: Highest Success Rate</option>
+              <option value="votes">Sort: Most Voted</option>
+              <option value="newest">Sort: Newest</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="solutions-grid" class="solutions-grid"></div>
+      </section>
+
+      <!-- SOLUTION DETAIL VIEW -->
+      <section id="view-detail" class="view hidden">
+        <button class="btn btn-outline btn-sm back-btn" onclick="navigate('home')">← Back to Solutions</button>
+        <div id="detail-container"></div>
+      </section>
+
+      <!-- POST SOLUTION VIEW (with Draft-to-English Translator) -->
+      <section id="view-post" class="view hidden">
+        <button class="btn btn-outline btn-sm back-btn" onclick="navigate('home')">← Back to Solutions</button>
+        <div class="card form-card">
+          <h2>Share Your Problem-Solving Method</h2>
+          <p class="muted">Type in your own language if you prefer, then click <strong>Translate Draft to English</strong> before posting.</p>
+
+          <form id="post-form" class="stack-md">
+            <div class="grid-2">
+              <label class="field">
+                <span>Category *</span>
+                <select id="post-category" required></select>
+              </label>
+              <label class="field">
+                <span>Subcategory *</span>
+                <select id="post-subcategory" required></select>
+              </label>
+            </div>
+
+            <div class="draft-translator-box">
+              <div class="draft-header">
+                <div>
+                  <strong>Draft Language Helper</strong>
+                  <p class="muted small">Write in your native language and translate to English in one click.</p>
+                </div>
+                <div class="draft-controls">
+                  <select id="draft-source-lang">
+                    <option value="en">English</option>
+                    <option value="ta">Tamil (தமிழ்)</option>
+                    <option value="hi">Hindi (हिन्दी)</option>
+                    <option value="es">Spanish (Español)</option>
+                  </select>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="loadSampleDraft()">Load Sample Draft</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="translateDraftToEnglish()">Translate Draft to English</button>
+                </div>
+              </div>
+              <div id="draft-translate-status" class="small muted"></div>
+            </div>
+
+            <label class="field">
+              <span>Problem Title (Published in English) *</span>
+              <input type="text" id="post-title" placeholder="e.g. Windows 11 Wi-Fi icon missing after update" required />
+            </label>
+
+            <label class="field">
+              <span>Problem Description &amp; Symptoms *</span>
+              <textarea id="post-description" rows="3" placeholder="Describe what happened, device model, or error code..." required></textarea>
+            </label>
+
+            <label class="field">
+              <span>Step-by-Step Solution (One step per line) *</span>
+              <textarea id="post-steps" rows="5" placeholder="Step 1: Open Device Manager&#10;Step 2: Expand Network Adapters&#10;Step 3: ..." required></textarea>
+            </label>
+
+            <label class="field">
+              <span>Tags (comma separated)</span>
+              <input type="text" id="post-tags" placeholder="e.g. Windows 11, Wi-Fi, Dell" />
+            </label>
+
+            <div id="post-safety-box" class="safety-box hidden">
+              <label class="checkbox-row">
+                <input type="checkbox" id="post-safety-check" />
+                <span>
+                  <strong>Safety &amp; Liability Confirmation:</strong> I confirm these steps include appropriate electrical/hardware safety warnings (e.g., unplugging power) and do not promote hazardous DIY actions.
+                </span>
+              </label>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-outline" onclick="navigate('home')">Cancel</button>
+              <button type="submit" class="btn btn-primary">Publish Solution (English)</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- HELP / HOW TO USE VIEW -->
+      <section id="view-help" class="view hidden">
+        <button class="btn btn-outline btn-sm back-btn" onclick="navigate('home')">← Back to Solutions</button>
+        <div class="card form-card stack-md">
+          <div>
+            <h2>How to Use FixShare (Help Guide)</h2>
+            <p class="muted">New to FixShare? Follow this quick guide to find solutions, translate them, and share your own fixes.</p>
+          </div>
+
+          <div class="steps-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div>
+                <strong>Search or Browse by Category</strong><br />
+                Use the top search bar or pick a category (<em>Tech, Home Appliances, Wooden Products, Tailoring Machine, Electrical Products</em>) to find solutions for your exact problem.
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div>
+                <strong>Translate Any Solution to Your Language</strong><br />
+                Click the <strong>🌐 Language</strong> dropdown in the top bar (or inside any solution) to read instructions in Tamil, Hindi, Spanish, or switch back to Original English.
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div>
+                <strong>Check &amp; Vote "Worked / Didn't Work"</strong><br />
+                Look at the green success rate badge before trying a fix. After trying it, click <strong>Yes, this worked</strong> or <strong>No, didn't work</strong>. The author automatically receives an email notification!
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div>
+                <strong>Share Your Own Solution (in Any Language)</strong><br />
+                Click <strong>+ Share Solution</strong>, type your steps in your native language, click <strong>Translate Draft to English</strong>, review, and publish.
+              </div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">5</div>
+              <div>
+                <strong>Safety First</strong><br />
+                For Home Appliances, Electrical Products, and Tailoring Machines, always unplug power and read the Safety &amp; Liability Disclaimer before starting.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- USER PROFILE VIEW -->
+      <section id="view-profile" class="view hidden">
+        <button class="btn btn-outline btn-sm back-btn" onclick="navigate('home')">← Back to Solutions</button>
+        <div id="profile-container" class="stack-md"></div>
+      </section>
+
+      <!-- ADMIN MODERATION PANEL -->
+      <section id="view-admin" class="view hidden">
+        <button class="btn btn-outline btn-sm back-btn" onclick="navigate('home')">← Back to Solutions</button>
+        <div class="stack-md">
+          <div class="card">
+            <h2>Admin Moderation &amp; User Blocking</h2>
+            <p class="muted">Monitor users with high false-solution rates or reports. Blocked users cannot log in, vote, or post.</p>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Solutions</th>
+                    <th>False / "Didn't Work" Rate</th>
+                    <th>Reports</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-users-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Reported Solutions Queue</h3>
+            <div id="admin-reports-list" class="stack-sm"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
